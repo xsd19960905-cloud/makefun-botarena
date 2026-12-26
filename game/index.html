@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BotArena — replayable sealed-bid bot duels</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="logo">BOT<span>ARENA</span></div>
+  <p class="tagline">Sealed-bid delivery duels. 30 orders, played twice with seats swapped.
+  Lowest valid bid wins · cost 3/unit · 24 capacity each · <b>seat 0 wins ties (fixed priority)</b>.</p>
+  <nav id="tabs">
+    <button data-screen="arena" class="on">Arena</button>
+    <button data-screen="replay">Replay</button>
+    <button data-screen="leaderboard">Leaderboard</button>
+    <button data-screen="compare">Version comparison</button>
+    <button data-screen="developer">Developer</button>
+  </nav>
+</header>
+
+<main>
+<section id="screen-arena" class="screen on">
+  <div class="controls">
+    <label>Bot A <select id="arena-a"></select></label>
+    <label>Bot B <select id="arena-b"></select></label>
+    <label>Seed <input id="arena-seed" value="42" size="8"></label>
+    <button id="arena-new" class="primary">New duel</button>
+    <span class="spacer"></span>
+    <button id="arena-back">⏮ Back</button>
+    <button id="arena-play" class="primary">▶ Play</button>
+    <button id="arena-step">Step ⏭</button>
+  </div>
+  <div id="arena-stage"></div>
+</section>
+
+<section id="screen-replay" class="screen">
+  <div class="controls">
+    <label>Bot A <select id="replay-a"></select></label>
+    <label>Bot B <select id="replay-b"></select></label>
+    <label>Seed <input id="replay-seed" value="42" size="8"></label>
+    <button id="replay-open" class="primary">Open replay</button>
+    <span class="spacer"></span>
+    <button id="replay-back">⏮ Back</button>
+    <button id="replay-step">Step ⏭</button>
+  </div>
+  <div id="replay-stage"></div>
+</section>
+
+<section id="screen-leaderboard" class="screen">
+  <h2>Leaderboard — round-robin, both seat orders</h2>
+  <p class="note">Every pair meets on seeds 11, 42 and 137 in both seat orders (each duel itself
+  plays the 30 orders twice with seats swapped). League points: 3 per win, 1 per draw.</p>
+  <div id="leaderboard-stage"></div>
+</section>
+
+<section id="screen-compare" class="screen">
+  <div class="controls">
+    <label>Version X <select id="compare-x"></select></label>
+    <label>Version Y <select id="compare-y"></select></label>
+    <button id="compare-run" class="primary">Compare on identical tasks</button>
+  </div>
+  <p class="note">X and Y face the same three opponents on the same seeds (7, 42, 99).
+  Below: the score difference and every order whose result changed.</p>
+  <div id="compare-stage"></div>
+</section>
+
+<section id="screen-developer" class="screen">
+  <h2>Developer page — write a bot, move duel logs as JSON</h2>
+  <div class="devgrid">
+    <div>
+      <h3>Bot interface</h3>
+      <pre>const myBot = {
+  id: 'my-bot', name: 'MyBot',
+  bid(state) {
+    // state: { seed, playing, orderIndex, ordersLeft,
+    //   size, ceiling, costPerUnit: 3, cost,
+    //   capacityLeft, score, seat, rng }
+    // Return an integer bid, or null to pass.
+    // Valid only if cost &lt; bid &lt;= ceiling
+    // and capacityLeft &gt;= size.
+    if (state.capacityLeft &lt; state.size) return null;
+    return state.cost + 2;
+  }
+};</pre>
+      <p class="note">Add it to the <code>BOTS</code> array in <code>engine.js</code> and it appears in
+      every picker, the leaderboard and version comparison. Use <code>state.rng()</code> (seeded)
+      instead of <code>Math.random()</code> so replays stay identical. Seat 0 wins equal bids —
+      fixed priority, in both playings.</p>
+      <div id="bot-list"></div>
+    </div>
+    <div>
+      <h3>Export / import a full duel log (JSON)</h3>
+      <div class="controls">
+        <button id="dev-export" class="primary">Export current duel</button>
+        <button id="dev-import">Import &amp; open in Replay</button>
+      </div>
+      <textarea id="dev-json" rows="16" spellcheck="false"
+        placeholder="Export fills this box; paste a duel log here and import it. The log hash is checked on import."></textarea>
+      <p id="dev-msg" class="note"></p>
+    </div>
+  </div>
+</section>
+</main>
+<footer>Deterministic: same seed + same bots = byte-identical duel log. No network, no tracking.</footer>
+<script type="module" src="app.js"></script>
+</body>
+</html>
